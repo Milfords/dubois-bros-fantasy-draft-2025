@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Fantasy Draft Board</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+    <h1>Fantasy Draft Board 2025</h1>
+    
+    <!-- Team dropdown -->
+    <div class="teamSelectContainer">
+        <label for="teamSelect">Select your team:</label>
+        <select id="teamSelect">
+            <option value="">--Choose a team--</option>
+            <option th:each="team : ${teamNames}" th:value="${team}" th:text="${team}"></option>
+        </select>
+    </div>
+
+    <!-- Roster container centered -->
+    <div id="rosterContainer">
+        <h2>Roster</h2>
+        <ul id="rosterList">
+            <li th:each="i : ${#numbers.sequence(1,15)}" data-empty="true">--Empty--</li>
+        </ul>
+    </div>
+    
+    <!-- Remove selected players button -->
+    <div class="buttonContainer">
+        <button id="removeSelected">Remove Selected Players</button>
+    </div>
+
+    <!-- Draft table -->
+    <table id="rankingsTable">
+        <thead>
+            <tr>
+                <th>Remove</th>
+                <th>Rank</th>
+                <th>Player</th>
+                <th>Position Rank</th>
+                <th>Draft</th>
+            </tr>
+        </thead>
+        <tbody id="rankingsBody">
+            <!-- Rows filled dynamically by JS -->
+        </tbody>
+    </table>
+    
+    <script th:src="@{/scripts/rankings.js}"></script>
+</body>
+
+</html>

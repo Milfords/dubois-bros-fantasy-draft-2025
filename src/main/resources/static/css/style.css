@@ -1,0 +1,155 @@
+/* -------------------- */
+/* General Page Styling */
+/* -------------------- */
+body {
+    background-color: #000000; /* black background */
+    font-family: Arial, sans-serif;
+    color: #FFD700; /* gold text */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 0;
+    padding: 20px;
+}
+
+/* -------------------- */
+/* Team Selection */
+/* -------------------- */
+label, select {
+    font-weight: bold;
+    color: #FFD700;
+}
+
+#teamSelect {
+    background-color: #FFD700; /* gold background */
+    color: #000000; /* black text */
+    font-weight: bold;
+    padding: 5px 10px;
+    border-radius: 8px;
+    border: none;
+    margin: 10px 0 20px 0;
+}
+
+/* -------------------- */
+/* Roster Container */
+/* -------------------- */
+#rosterList {
+    background-color: #000000; /* black background */
+    border: 2px solid #FFD700;
+    border-radius: 15px;
+    width: 300px;
+    min-height: 400px;
+    padding: 15px;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    margin-bottom: 20px;
+}
+
+#rosterList li {
+    width: 90%;
+    text-align: center;
+    margin: 5px 0;
+    padding: 5px;
+    border-radius: 10px;
+    background-color: #FFD700; /* gold background for empty / drafted spots */
+    color: #000000; /* black text */
+    font-weight: bold;
+}
+
+/* -------------------- */
+/* Buttons */
+/* -------------------- */
+button {
+    font-weight: bold;
+    background-color: #FFD700; /* gold background */
+    color: #000000; /* black text */
+    border: none;
+    border-radius: 10px;
+    padding: 8px 16px;
+    cursor: pointer;
+    margin: 10px auto;
+    display: block; /* center */
+    font-size: 1em;
+    transition: transform 0.1s ease-in-out;
+}
+
+button:hover {
+    transform: scale(1.05);
+}
+
+/* Draft button specifically in top 10 rows */
+#rankingsTable tr.top-player td button {
+    background-color: #000000; /* black button */
+    color: #FFD700; /* gold text */
+    border: 1px solid #FFD700;
+}
+
+/* -------------------- */
+/* Rankings Table */
+/* -------------------- */
+#rankingsTable {
+    border-collapse: collapse;
+    width: 50%; /* half page width */
+    min-width: 400px;
+    text-align: left;
+    margin-bottom: 30px;
+}
+
+#rankingsTable th, #rankingsTable td {
+    border: 1px solid #FFD700; /* border for all rows */
+    padding: 8px;
+    color: #FFD700;
+    background-color: #000000; /* black background for normal rows */
+}
+
+#rankingsTable th {
+    font-weight: bold;
+    text-align: center;
+    background-color: #000000; /* header black */
+}
+
+#rankingsTable tr.top-player td {
+    font-weight: bold;
+    color: #000000; /* black text */
+    background-color: #FFD700; /* gold background for top 10 */
+    border: 1px solid #000000; /* black border for top 10 */
+}
+
+#rankingsTable td input.removeCheckbox {
+    transform: scale(1.2);
+}
+
+/* -------------------- */
+/* Responsive / Mobile */
+/* -------------------- */
+@media (max-width: 768px) {
+    body {
+        padding: 10px;
+    }
+
+    #rankingsTable {
+        width: 95vw; /* almost full viewport width */
+        font-size: 1.1em; /* slightly larger text */
+    }
+
+    #rankingsTable th, 
+    #rankingsTable td {
+        padding: 8px; /* increase cell padding for readability */
+    }
+
+    #rosterContainer, #rosterList {
+        width: 90vw;
+    }
+
+    #teamSelect, button {
+        width: 90vw;
+        font-weight: bold;
+    }
+
+    table {
+        table-layout: auto; /* allow cells to resize dynamically */
+    }
+}
