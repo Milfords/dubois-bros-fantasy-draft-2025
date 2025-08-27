@@ -10,52 +10,62 @@ document.addEventListener("DOMContentLoaded", () => {
     // --------------------
     // Helper: render rankings table
     // --------------------
-    function renderTable(players) {
-        tableBody.innerHTML = "";
-        players.forEach((player, index) => {
-            const row = document.createElement("tr");
-            row.className = index < 10 ? "top-player" : "";
+	function renderTable(players) {
+	    tableBody.innerHTML = "";
 
-            // Remove checkbox
-            const checkboxCell = document.createElement("td");
-            const checkbox = document.createElement("input");
-            checkbox.type = "checkbox";
-            checkbox.className = "removeCheckbox";
-            checkbox.value = player.playerName;
-            checkboxCell.appendChild(checkbox);
-            row.appendChild(checkboxCell);
+	    // Get list of rostered players to prevent showing them in table
+	    const rosteredPlayers = Array.from(rosterList.querySelectorAll("li"))
+	                                .filter(li => !li.dataset.empty)
+	                                .map(li => li.textContent.split(" (")[0]); // Extract player name
 
-            // Rank
-            const rankCell = document.createElement("td");
-            rankCell.textContent = player.overallRank;
-            row.appendChild(rankCell);
+	    players.forEach((player, index) => {
+	        if (rosteredPlayers.includes(player.playerName)) {
+	            return; // skip players already drafted
+	        }
 
-            // Name
-            const nameCell = document.createElement("td");
-            nameCell.textContent = player.playerName;
-            row.appendChild(nameCell);
+	        const row = document.createElement("tr");
+	        row.className = index < 10 ? "top-player" : "";
 
-            // Position rank
-            const posCell = document.createElement("td");
-            posCell.textContent = player.positionRank;
-            row.appendChild(posCell);
+	        // Remove checkbox
+	        const checkboxCell = document.createElement("td");
+	        const checkbox = document.createElement("input");
+	        checkbox.type = "checkbox";
+	        checkbox.className = "removeCheckbox";
+	        checkbox.value = player.playerName;
+	        checkboxCell.appendChild(checkbox);
+	        row.appendChild(checkboxCell);
 
-            // Draft button
-            const draftCell = document.createElement("td");
-            const draftBtn = document.createElement("button");
-            draftBtn.textContent = "Draft";
-            draftBtn.className = "draftBtn";
-            draftBtn.setAttribute("data-player", player.playerName);
-            draftBtn.setAttribute("data-posrank", player.positionRank);
-            if (!teamChosen) draftBtn.disabled = true; // ✅ disabled until team selected
-            draftCell.appendChild(draftBtn);
-            row.appendChild(draftCell);
+	        // Rank
+	        const rankCell = document.createElement("td");
+	        rankCell.textContent = player.overallRank;
+	        row.appendChild(rankCell);
 
-            tableBody.appendChild(row);
-        });
+	        // Name
+	        const nameCell = document.createElement("td");
+	        nameCell.textContent = player.playerName;
+	        row.appendChild(nameCell);
 
-        attachDraftHandlers();
-    }
+	        // Position rank
+	        const posCell = document.createElement("td");
+	        posCell.textContent = player.positionRank;
+	        row.appendChild(posCell);
+
+	        // Draft button
+	        const draftCell = document.createElement("td");
+	        const draftBtn = document.createElement("button");
+	        draftBtn.textContent = "Draft";
+	        draftBtn.className = "draftBtn";
+	        draftBtn.setAttribute("data-player", player.playerName);
+	        draftBtn.setAttribute("data-posrank", player.positionRank);
+	        if (!teamChosen) draftBtn.disabled = true;
+	        draftCell.appendChild(draftBtn);
+	        row.appendChild(draftCell);
+
+	        tableBody.appendChild(row);
+	    });
+
+	    attachDraftHandlers();
+	}
 
     // --------------------
     // Helper: (re)attach draft handlers
@@ -76,6 +86,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 // Remove player row from table
                 this.closest("tr").remove();
+				
+				//Notify server of draft
+				fetch('/draftPlayer', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+					body: `teamName=${encodeURIComponent(teamSelect.value)}&playerName=${encodeURIComponent(playerName)}`
+				});
             };
         });
     }
@@ -147,9 +164,31 @@ document.addEventListener("DOMContentLoaded", () => {
         .then(resp => resp.json())
         .then(data => renderTable(data));
     });
+	
+	// --------------------
+	// Reset session / reload full draft pool
+	// --------------------
+	const resetButton = document.getElementById("resetSession");
+	resetButton.addEventListener("click", () => {
+	    fetch('/resetDraftPool', { method: 'POST' })
+	        .then(resp => resp.json())
+	        .then(data => {
+	            // Reset the table with full draft pool
+	            renderTable(data);
+
+	            // Reset roster to empty 15 slots
+	            rosterList.innerHTML = "";
+	            for (let i = 0; i < 15; i++) {
+	                const li = document.createElement("li");
+	                li.textContent = "--Empty--";
+	                li.dataset.empty = "true";
+	                rosterList.appendChild(li);
+	            }
+	        });
+	});
 
     // --------------------
-    // Initial load of rankings (✅ now backed by /getRankings)
+    // Initial load of rankings ( now backed by /getRankings)
     // --------------------
     fetch('/getRankings')
         .then(resp => resp.json())
